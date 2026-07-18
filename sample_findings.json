@@ -1,0 +1,62 @@
+[
+  {
+    "finding_id": "finding-s3-public-001",
+    "title": "S3 bucket permits public read access",
+    "description": "The bucket policy allows anonymous GetObject access from the internet.",
+    "severity": "CRITICAL",
+    "resource_type": "AwsS3Bucket",
+    "resource_id": "arn:aws:s3:::weekend-demo-data",
+    "account_id": "111122223333",
+    "region": "us-east-1",
+    "created_at": "2026-07-17T12:00:00Z",
+    "status": "NEW"
+  },
+  {
+    "finding_id": "finding-iam-admin-002",
+    "title": "IAM role has unrestricted administrator permissions",
+    "description": "A workload role is attached to AdministratorAccess and does not require the permissions observed in normal use.",
+    "severity": "HIGH",
+    "resource_type": "AwsIamRole",
+    "resource_id": "arn:aws:iam::111122223333:role/demo-app-role",
+    "account_id": "111122223333",
+    "region": "us-east-1",
+    "created_at": "2026-07-17T12:05:00Z",
+    "status": "NEEDS_REVIEW"
+  },
+  {
+    "finding_id": "finding-ebs-encryption-003",
+    "title": "EBS volume encryption is disabled",
+    "description": "A data volume attached to a development instance is unencrypted.",
+    "severity": "MEDIUM",
+    "resource_type": "AwsEc2Volume",
+    "resource_id": "vol-0123456789abcdef0",
+    "account_id": "111122223333",
+    "region": "us-west-2",
+    "created_at": "2026-07-17T12:10:00Z",
+    "status": "NEW"
+  },
+  {
+    "finding_id": "finding-sg-ssh-004",
+    "title": "Security group exposes SSH to the internet",
+    "description": "Inbound TCP port 22 is allowed from 0.0.0.0/0 on a test instance.",
+    "severity": "HIGH",
+    "resource_type": "AwsEc2SecurityGroup",
+    "resource_id": "sg-0123456789abcdef0",
+    "account_id": "111122223333",
+    "region": "us-east-2",
+    "created_at": "2026-07-17T12:15:00Z",
+    "status": "NEW"
+  },
+  {
+    "finding_id": "finding-cloudtrail-005",
+    "title": "CloudTrail log file validation is disabled",
+    "description": "The organization trail is active, but log file integrity validation is not enabled.",
+    "severity": "LOW",
+    "resource_type": "AwsCloudTrailTrail",
+    "resource_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
+    "account_id": "111122223333",
+    "region": "us-east-1",
+    "created_at": "2026-07-17T12:20:00Z",
+    "status": "NEW"
+  }
+]
