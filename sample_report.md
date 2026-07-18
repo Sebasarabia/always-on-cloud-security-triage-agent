@@ -18,7 +18,7 @@
 ### P1 - S3 bucket permits public read access
 
 - **Finding ID:** `finding-s3-public-001`
-- **Resource:** `AwsS3Bucket` / `arn:aws:s3:::weekend-demo-data`
+- **Resource:** `AwsS3Bucket` / `example-bucket`
 - **Likely issue:** Potential unintended public exposure
 - **Recommended action:** Restrict public access immediately, verify intended network paths, and review recent access logs.
 - **Escalation needed:** Yes
@@ -29,7 +29,7 @@ Public read access creates a direct data exposure path. Confirm whether the poli
 ### P2 - IAM role has unrestricted administrator permissions
 
 - **Finding ID:** `finding-iam-admin-002`
-- **Resource:** `AwsIamRole` / `arn:aws:iam::111122223333:role/demo-app-role`
+- **Resource:** `AwsIamRole` / `demo-app-role`
 - **Likely issue:** Excessive workload permissions
 - **Recommended action:** Replace AdministratorAccess with a task-specific policy derived from observed API use and validate the application after the change.
 - **Escalation needed:** Yes

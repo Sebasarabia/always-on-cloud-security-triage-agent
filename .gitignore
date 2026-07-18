@@ -13,7 +13,13 @@ htmlcov/
 *.tfstate.*
 *.tfplan
 crash.log
+crash.*.log
 lambda.zip
+.terraform.tfstate.lock.info
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
 
 # IDE and operating system
 .idea/

@@ -204,8 +204,8 @@ bounds, control characters, and invalid input rejection.
   "description": "The bucket policy allows anonymous GetObject access from the internet.",
   "severity": "CRITICAL",
   "resource_type": "AwsS3Bucket",
-  "resource_id": "arn:aws:s3:::weekend-demo-data",
-  "account_id": "111122223333",
+  "resource_id": "example-bucket",
+  "account_id": "<mock-account-id>",
   "region": "us-east-1",
   "created_at": "2026-07-17T12:00:00Z",
   "status": "NEW"
@@ -217,29 +217,25 @@ bounds, control characters, and invalid input rejection.
 Each run creates a report key such as:
 
 ```text
-reports/2026/07/17/20260717T123000000000Z-a4b9f7cd2310.md
+reports/YYYY/MM/DD/<timestamp>-<fingerprint>.md
 ```
 
 The brief starts with counts and a priority table, followed by one concise
 recommendation section per finding. See [sample_report.md](sample_report.md) for
 a complete representative report.
 
-## Suggested Builder Center screenshots
+## Live AWS verification
 
-1. The Mermaid architecture diagram rendered in the repository README.
-2. EventBridge Scheduler showing the enabled 30-minute schedule and Lambda target.
-3. DynamoDB item before triage with `status: NEW`.
-4. DynamoDB item after triage with `status: TRIAGED` and the `triage` map expanded.
-5. Lambda configuration showing Python 3.12, timeout, memory, and environment names
-   with no secret values.
-6. CloudWatch Logs showing `run_started`, `finding_triaged`, and `run_completed`
-   JSON events.
-7. S3 console showing the dated `reports/` prefix and public access blocked.
-8. A generated Markdown brief rendered with its priority summary and actions.
-9. Terraform outputs and a successful local `make test` run.
+The project was deployed with Terraform in `us-east-1`. EventBridge Scheduler
+invoked the Lambda agent, mock findings were triaged into DynamoDB, Markdown
+reports were written to private encrypted S3 storage, and CloudWatch Logs
+confirmed successful manual and scheduled runs.
 
-Use mock account IDs and resources in published screenshots. Do not expose AWS
-account details, session credentials, request payloads, or unrelated log data.
+Amazon Bedrock access was verified with `amazon.nova-lite-v1:0`. Deterministic
+fallback remains available behind `BEDROCK_ENABLED`. No secrets are stored in the
+repository. This verification used only the included mock findings; it does not
+represent real Security Hub, GuardDuty, or production monitoring. See
+[docs/deployment-evidence.md](docs/deployment-evidence.md) for public-safe evidence.
 
 ## Cleanup
 

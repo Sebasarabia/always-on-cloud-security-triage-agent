@@ -5,15 +5,17 @@
 ```mermaid
 flowchart LR
     subgraph AWS["AWS Cloud"]
-        direction LR
-        SCH["Amazon EventBridge<br/>Scheduler"] -->|"Scheduled invoke"| L["AWS Lambda<br/>Triage Agent"]
-        L -->|"Query findings"| DF[("Amazon DynamoDB<br/>Findings Table")]
-        DF -->|"Validated input"| B["Amazon Bedrock<br/>Amazon Nova"]
-        B -->|"Triage result"| DU[("Amazon DynamoDB<br/>Triage Updates")]
-        DU -->|"Persisted state"| S[("Amazon S3<br/>Markdown Reports")]
-        S -->|"Operational logs"| C["Amazon CloudWatch<br/>Logs"]
-        B -. "Disabled or unavailable" .-> F["Deterministic<br/>local triage"]
-        F -. "Local result" .-> DU
+        subgraph REGION["AWS Region: us-east-1"]
+            direction LR
+            SCH["Amazon EventBridge<br/>Scheduler"] -->|"Scheduled invoke"| L["AWS Lambda<br/>Triage Agent"]
+            L -->|"Query findings"| DF[("Amazon DynamoDB<br/>Findings Table")]
+            DF -->|"Validated input"| B["Amazon Bedrock<br/>Nova Lite"]
+            B -->|"Triage result"| DU[("Amazon DynamoDB<br/>Triage Updates")]
+            DU -->|"Persisted state"| S[("Amazon S3<br/>Markdown Reports")]
+            S -->|"Operational logs"| C["Amazon CloudWatch<br/>Logs"]
+            B -. "Disabled or unavailable" .-> F["Deterministic<br/>local triage"]
+            F -. "Local result" .-> DU
+        end
     end
 ```
 
