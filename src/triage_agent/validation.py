@@ -60,7 +60,8 @@ def _identifier(value: Any, field: str, maximum: int = MAX_RESOURCE_LENGTH) -> s
     cleaned = _clean_text(value, field, maximum + 1)
     if len(cleaned) > maximum:
         raise FindingValidationError(f"{field} exceeds maximum length")
-    if not _SAFE_IDENTIFIER.fullmatch(cleaned):
+    # Identifiers must be shown exactly as stored, never cleaned up into a different one.
+    if cleaned != value or not _SAFE_IDENTIFIER.fullmatch(cleaned):
         raise FindingValidationError(f"{field} contains unsupported characters")
     return cleaned
 
@@ -92,9 +93,6 @@ def validate_and_normalize_finding(raw: Any) -> dict[str, str]:
         raise FindingValidationError("finding must be an object")
 
     finding_id = _identifier(raw.get("finding_id"), "finding_id", MAX_ID_LENGTH)
-    if finding_id != raw["finding_id"]:
-        # It is the record's key, so the report must show it exactly as stored.
-        raise FindingValidationError("finding_id contains unsupported characters")
 
     severity = _clean_text(raw.get("severity"), "severity", 20).upper()
     if severity == "INFO":

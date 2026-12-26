@@ -51,6 +51,10 @@ def _log(level: int, event: str, **fields: Any) -> None:
     LOGGER.log(level, json.dumps({"event": event, **fields}, separators=(",", ":")))
 
 
+def _time_left(context: Any, needed: int) -> bool:
+    return context is None or context.get_remaining_time_in_millis() >= needed
+
+
 def _trim(item: dict[str, Any]) -> dict[str, Any]:
     """Keep only the text that validation needs, so huge records cannot exhaust memory."""
     return {
@@ -58,7 +62,7 @@ def _trim(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _query_actionable(table: Any, limit: int) -> list[dict[str, Any]]:
+def _query_actionable(table: Any, limit: int, context: Any) -> list[dict[str, Any]]:
     """Return the oldest actionable records across every actionable status."""
     items: list[dict[str, Any]] = []
     for status in sorted(ALLOWED_STATUSES):
@@ -76,7 +80,8 @@ def _query_actionable(table: Any, limit: int) -> list[dict[str, Any]]:
             response = table.query(**request)
             found.extend(_trim(item) for item in response.get("Items", []))
             cursor = response.get("LastEvaluatedKey")
-            if not cursor:
+            # Leave time to process what is already loaded.
+            if not cursor or not _time_left(context, RESERVED_MILLISECONDS + 30_000):
                 break
         items.extend(found)
     items.sort(key=lambda item: item["created_at"])
@@ -90,20 +95,26 @@ def _close_finding(table: Any, raw: dict[str, Any], status: str, **attributes: A
     """
     finding_id = raw["finding_id"]
     changes = {"status": status, **attributes}
-    # The key cannot change, and trimmed values cannot be compared with the stored ones.
-    expected = {
-        name: value for name, value in raw.items() if name != "finding_id" and len(value) < MAX_STORED_LENGTH
-    }
+    names = {f"#{name}": name for name in (*FINDING_FIELDS, *attributes)}
+    values = {f":new_{name}": value for name, value in changes.items()}
+    conditions = []
+    for name in FINDING_FIELDS:
+        if name not in raw:
+            # Missing or not text when it was read, and it must still be.
+            conditions.append(f"NOT attribute_type(#{name}, :text)")
+            values[":text"] = "S"
+        else:
+            # Only the start of an oversized value was read, so only that can be compared.
+            trimmed = len(raw[name]) == MAX_STORED_LENGTH
+            conditions.append(f"begins_with(#{name}, :old_{name})" if trimmed else f"#{name} = :old_{name}")
+            values[f":old_{name}"] = raw[name]
     try:
         table.update_item(
             Key={"finding_id": finding_id},
             UpdateExpression="SET " + ", ".join(f"#{name} = :new_{name}" for name in changes),
-            ConditionExpression=" AND ".join(f"#{name} = :old_{name}" for name in expected),
-            ExpressionAttributeNames={f"#{name}": name for name in changes | expected},
-            ExpressionAttributeValues={
-                **{f":new_{name}": value for name, value in changes.items()},
-                **{f":old_{name}": value for name, value in expected.items()},
-            },
+            ConditionExpression=" AND ".join(conditions),
+            ExpressionAttributeNames=names,
+            ExpressionAttributeValues=values,
         )
     except (ClientError, BotoCoreError) as exc:
         code = type(exc).__name__
@@ -132,10 +143,6 @@ def _triage(bedrock: BedrockTriageClient | None, finding: dict[str, str]) -> dic
     return deterministic_triage(finding)
 
 
-def _time_left(context: Any, needed: int) -> bool:
-    return context is None or context.get_remaining_time_in_millis() >= needed
-
-
 def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     config = Config.from_env()
     LOGGER.setLevel(config.log_level)
@@ -152,7 +159,7 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
             config.bedrock_model_id,
         )
 
-    raw_findings = _query_actionable(table, config.max_findings_per_run)
+    raw_findings = _query_actionable(table, config.max_findings_per_run, context)
     _log(logging.INFO, "findings_loaded", count=len(raw_findings))
     results: list[dict[str, Any]] = []
     # Records to take out of the queue, with their new status and attributes.

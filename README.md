@@ -286,11 +286,12 @@ the local rules only, because Bedrock was not available to the test account at t
 ## Cleanup
 
 The report bucket is versioned and protected from accidental deletion while
-non-empty. For a disposable challenge deployment, explicitly enable removal of
-all report versions during destroy:
+non-empty. For a disposable challenge deployment, first allow removal of all report
+versions, then destroy. The setting has no effect until it is applied:
 
 ```bash
-terraform -chdir=infra destroy -var='reports_force_destroy=true'
+terraform -chdir=infra apply -var='reports_force_destroy=true'
+terraform -chdir=infra destroy
 ```
 
 Leave `reports_force_destroy` at its default `false` when reports must be retained

@@ -26,7 +26,7 @@ REQUIRED_TRIAGE_FIELDS = {"priority", "escalation_needed", *TEXT_LIMITS}
 # The first matching rule wins, so the most urgent issues come first.
 _RULES = (
     (
-        re.compile(r"\b(?:public(?:ly)?|internet|anonymous)\b|0\.0\.0\.0/0|::/0"),
+        re.compile(r"\b(?:public(?:ly)?|internet|anonymous|blockpublicaccess)\b|0\.0\.0\.0/0|::/0"),
         "Potential unintended public exposure",
         "Restrict public access immediately, verify intended network paths, and review recent access logs.",
     ),

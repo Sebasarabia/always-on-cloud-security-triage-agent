@@ -37,6 +37,7 @@ First tagged release. The changes below are relative to the July 2026 challenge 
 - Findings are marked `TRIAGED` only after their report is saved, so a failed or slow run
   no longer leaves findings out of every report.
 - Findings in `NEEDS_REVIEW` are no longer held back by a steady flow of `NEW` ones.
+- The cleanup instructions apply `reports_force_destroy` first, so the bucket can be deleted.
 - Local rules match whole words, so "blog" no longer counts as logging.
 
 ### Security

@@ -179,6 +179,15 @@ def test_stops_early_enough_to_write_the_report(table, raw_finding):
     assert app.lambda_handler({}, Context())["triaged_count"] == 2
 
 
+def test_slow_queries_still_leave_time_to_process(raw_finding):
+    pages = mock.Mock()
+    pages.query.return_value = {"Items": [raw_finding], "LastEvaluatedKey": {"finding_id": "x"}}
+
+    found = app._query_actionable(pages, 25, Context(app.RESERVED_MILLISECONDS))
+
+    assert len(found) == pages.query.call_count == len(app.ALLOWED_STATUSES)
+
+
 @pytest.mark.parametrize(
     "error",
     [
@@ -223,8 +232,11 @@ def test_concurrent_status_change_is_not_overwritten(table, raw_finding):
     assert get(table, "finding-001")["status"] == "CLOSED"
 
 
-def test_finding_edited_during_the_run_is_triaged_again(table, raw_finding):
-    table.put_item(Item={**raw_finding, "severity": "LOW"})
+@pytest.mark.parametrize(
+    "before", [{"severity": "LOW"}, {"severity": "LOW".ljust(3000)}, {"title": ["list"]}]
+)
+def test_finding_edited_during_the_run_is_triaged_again(table, raw_finding, before):
+    table.put_item(Item={**raw_finding, **before})
     real_write = app.write_report
 
     def write_then_edit(*args):

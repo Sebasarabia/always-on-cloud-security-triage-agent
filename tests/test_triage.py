@@ -73,6 +73,7 @@ def test_rejects_malformed_bedrock_result():
         ("Role uses AdministratorAccess", "identity control"),
         ("CloudTrail log validation is off", "audit logging"),
         ("Port 22 open to ::/0", "public exposure"),
+        ("S3 BlockPublicAccess is disabled", "public exposure"),
         ("Access key is 400 days old", "credential"),
     ],
 )

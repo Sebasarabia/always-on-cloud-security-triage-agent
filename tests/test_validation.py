@@ -47,6 +47,7 @@ def test_normalizes_and_allow_lists_fields(valid_finding):
         ("account_id", "\u0661" * 12),
         ("title", None),
         ("finding_id", " finding-001"),
+        ("resource_id", "arn:aws:s3:::bucket/data\u200b.csv"),
         ("title", "\u200b"),
         ("resource_id", "bad`resource"),
         ("resource_id", "bad resource with spaces"),
