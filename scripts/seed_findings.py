@@ -10,7 +10,9 @@ from pathlib import Path
 
 import boto3
 
-from validation import validate_and_normalize_finding
+from triage_agent.validation import validate_and_normalize_finding
+
+SAMPLE_FILE = Path(__file__).resolve().parent.parent / "sample_findings.json"
 
 
 def parse_args() -> argparse.Namespace:
@@ -23,7 +25,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--file",
         type=Path,
-        default=Path("sample_findings.json"),
+        default=SAMPLE_FILE,
         help="JSON file containing an array of findings",
     )
     parser.add_argument("--region", help="AWS region override")

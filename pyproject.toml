@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "always-on-cloud-security-triage-agent"
+version = "0.1.0"
+description = "Scheduled AWS agent that triages cloud security findings with Amazon Bedrock"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+# AWS Lambda provides boto3 at runtime, so the deployed package contains only src/.
+dependencies = ["boto3==1.45.5"]
+
+[dependency-groups]
+dev = [
+  "markdown-it-py>=4,<5",
+  "moto[dynamodb,s3]==5.2.7",
+  "mypy==2.5.0",
+  "pip-audit==2.10.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 110
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+packages = ["triage_agent"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --cov=triage_agent --cov-branch --cov-report=term-missing --cov-fail-under=90"
+testpaths = ["tests"]
+pythonpath = ["scripts"]

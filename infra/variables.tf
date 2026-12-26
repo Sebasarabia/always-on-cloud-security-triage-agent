@@ -22,9 +22,14 @@ variable "bedrock_enabled" {
 }
 
 variable "bedrock_model_id" {
-  description = "Amazon Bedrock foundation model ID used for triage."
+  description = "Amazon Bedrock foundation model ID used for triage. Inference profile IDs are not supported."
   type        = string
   default     = "amazon.nova-lite-v1:0"
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9.:-]+$", var.bedrock_model_id)) && !can(regex("^(us|us-gov|eu|apac|global)[.]", var.bedrock_model_id))
+    error_message = "bedrock_model_id must be a foundation model ID, not a wildcard, ARN, or inference profile."
+  }
 }
 
 variable "max_findings_per_run" {
@@ -33,8 +38,8 @@ variable "max_findings_per_run" {
   default     = 25
 
   validation {
-    condition     = var.max_findings_per_run >= 1 && var.max_findings_per_run <= 100
-    error_message = "max_findings_per_run must be between 1 and 100."
+    condition     = var.max_findings_per_run >= 1 && var.max_findings_per_run <= 100 && floor(var.max_findings_per_run) == var.max_findings_per_run
+    error_message = "max_findings_per_run must be a whole number between 1 and 100."
   }
 }
 
@@ -59,6 +64,40 @@ variable "schedule_enabled" {
   description = "Whether the recurring watcher schedule is enabled."
   type        = bool
   default     = true
+}
+
+variable "reserved_concurrency" {
+  description = "Reserved concurrency for the watcher. 1 prevents overlapping runs. Use -1 if the account's Lambda quota is too low to reserve any."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = contains([-1, 1], var.reserved_concurrency)
+    error_message = "reserved_concurrency must be 1 or -1."
+  }
+}
+
+variable "log_retention_days" {
+  description = "Days to keep Lambda logs."
+  type        = number
+  default     = 14
+}
+
+variable "report_retention_days" {
+  description = "Days to keep Markdown reports before S3 deletes them."
+  type        = number
+  default     = 365
+
+  validation {
+    condition     = var.report_retention_days >= 1
+    error_message = "report_retention_days must be at least 1."
+  }
+}
+
+variable "alarm_action_arns" {
+  description = "ARNs, such as SNS topics, to notify when a run fails. Empty means the alarm notifies nobody."
+  type        = list(string)
+  default     = []
 }
 
 variable "reports_force_destroy" {

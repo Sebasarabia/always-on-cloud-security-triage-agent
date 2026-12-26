@@ -1,18 +1,3 @@
-terraform {
-  required_version = ">= 1.7.0"
-
-  required_providers {
-    archive = {
-      source  = "hashicorp/archive"
-      version = "~> 2.7"
-    }
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.80"
-    }
-  }
-}
-
 provider "aws" {
   region = var.aws_region
 
@@ -34,7 +19,7 @@ data "aws_region" "current" {}
 locals {
   function_name = "${var.project_name}-watcher"
   reports_bucket_name = lower(
-    "${substr(var.project_name, 0, 24)}-reports-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.name}"
+    "${substr(var.project_name, 0, 24)}-reports-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}"
   )
 }
 
@@ -60,9 +45,17 @@ resource "aws_dynamodb_table" "findings" {
 
   global_secondary_index {
     name            = "status-created-at-index"
-    hash_key        = "status"
-    range_key       = "created_at"
     projection_type = "ALL"
+
+    key_schema {
+      attribute_name = "status"
+      key_type       = "HASH"
+    }
+
+    key_schema {
+      attribute_name = "created_at"
+      key_type       = "RANGE"
+    }
   }
 
   point_in_time_recovery {
@@ -114,31 +107,89 @@ resource "aws_s3_bucket_versioning" "reports" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "reports" {
+  bucket = aws_s3_bucket.reports.id
+
+  rule {
+    id     = "expire-reports"
+    status = "Enabled"
+
+    filter {
+      prefix = "reports/"
+    }
+
+    expiration {
+      days = var.report_retention_days
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.reports]
+}
+
+data "aws_iam_policy_document" "reports_bucket" {
+  statement {
+    sid       = "DenyInsecureTransport"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.reports.arn, "${aws_s3_bucket.reports.arn}/*"]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "reports" {
+  bucket = aws_s3_bucket.reports.id
+  policy = data.aws_iam_policy_document.reports_bucket.json
+
+  depends_on = [aws_s3_bucket_public_access_block.reports]
+}
+
+# Fixed file modes and no bytecode, so the same source always gives the same package.
 data "archive_file" "lambda" {
-  type        = "zip"
-  source_dir  = "${path.module}/../src"
-  output_path = "${path.module}/lambda.zip"
+  type             = "zip"
+  source_dir       = "${path.module}/../src"
+  output_path      = "${path.module}/lambda.zip"
+  output_file_mode = "0644"
+  excludes         = ["**/__pycache__/**", "**/*.pyc", "**/*.egg-info/**", "**/.DS_Store"]
 }
 
 resource "aws_cloudwatch_log_group" "agent" {
   name              = "/aws/lambda/${local.function_name}"
-  retention_in_days = 14
+  retention_in_days = var.log_retention_days
 }
 
 resource "aws_lambda_function" "agent" {
   function_name = local.function_name
   description   = "Scheduled cloud security finding triage watcher"
   role          = aws_iam_role.lambda_execution.arn
-  handler       = "app.lambda_handler"
-  runtime       = "python3.12"
+  handler       = "triage_agent.app.lambda_handler"
+  runtime       = "python3.13"
   architectures = ["arm64"]
 
   filename         = data.archive_file.lambda.output_path
   source_code_hash = data.archive_file.lambda.output_base64sha256
 
-  memory_size                    = 256
-  timeout                        = 60
-  reserved_concurrent_executions = 1
+  memory_size = 256
+  # app.py stops starting new findings 90 seconds before this limit.
+  timeout                        = 300
+  reserved_concurrent_executions = var.reserved_concurrency
 
   environment {
     variables = {
@@ -158,8 +209,8 @@ resource "aws_lambda_function" "agent" {
 }
 
 resource "aws_scheduler_schedule" "agent" {
-  name                         = "${var.project_name}-every-30-minutes"
-  description                  = "Runs the cloud security triage watcher every 30 minutes"
+  name                         = "${var.project_name}-schedule"
+  description                  = "Runs the cloud security triage watcher"
   schedule_expression          = var.schedule_expression
   schedule_expression_timezone = "UTC"
   state                        = var.schedule_enabled ? "ENABLED" : "DISABLED"
@@ -182,10 +233,19 @@ resource "aws_scheduler_schedule" "agent" {
   depends_on = [aws_iam_role_policy.scheduler]
 }
 
-resource "aws_lambda_permission" "scheduler" {
-  statement_id  = "AllowEventBridgeScheduler"
-  action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.agent.function_name
-  principal     = "scheduler.amazonaws.com"
-  source_arn    = aws_scheduler_schedule.agent.arn
+# Findings stay in the queue when a run fails, so the next run retries them. This alarm
+# exists to tell someone that runs keep failing.
+resource "aws_cloudwatch_metric_alarm" "errors" {
+  alarm_name          = "${local.function_name}-errors"
+  alarm_description   = "The cloud security triage watcher failed at least once in 5 minutes."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Errors"
+  dimensions          = { FunctionName = aws_lambda_function.agent.function_name }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = var.alarm_action_arns
 }

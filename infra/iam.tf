@@ -45,15 +45,17 @@ data "aws_iam_policy_document" "lambda_execution" {
     resources = ["${aws_s3_bucket.reports.arn}/reports/*"]
   }
 
-  statement {
-    sid    = "InvokeSelectedBedrockModel"
-    effect = "Allow"
-    actions = [
-      "bedrock:InvokeModel",
-    ]
-    resources = [
-      "arn:${data.aws_partition.current.partition}:bedrock:${data.aws_region.current.name}::foundation-model/${var.bedrock_model_id}",
-    ]
+  dynamic "statement" {
+    for_each = var.bedrock_enabled ? [1] : []
+
+    content {
+      sid     = "InvokeSelectedBedrockModel"
+      effect  = "Allow"
+      actions = ["bedrock:InvokeModel"]
+      resources = [
+        "arn:${data.aws_partition.current.partition}:bedrock:${data.aws_region.current.region}::foundation-model/${var.bedrock_model_id}",
+      ]
+    }
   }
 
   statement {
@@ -64,7 +66,7 @@ data "aws_iam_policy_document" "lambda_execution" {
       "logs:PutLogEvents",
     ]
     resources = [
-      "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:${aws_cloudwatch_log_group.agent.name}:*",
+      "${aws_cloudwatch_log_group.agent.arn}:*",
     ]
   }
 }
@@ -83,6 +85,12 @@ data "aws_iam_policy_document" "scheduler_assume_role" {
     principals {
       type        = "Service"
       identifiers = ["scheduler.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
     }
   }
 }

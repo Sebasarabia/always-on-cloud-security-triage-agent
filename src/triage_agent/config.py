@@ -6,8 +6,8 @@ import os
 from dataclasses import dataclass
 
 
-def _required(name: str) -> str:
-    value = os.getenv(name, "").strip()
+def _required(name: str, default: str = "") -> str:
+    value = os.getenv(name, default).strip()
     if not value:
         raise ValueError(f"Missing required environment variable: {name}")
     return value
@@ -42,7 +42,7 @@ class Config:
     log_level: str
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         log_level = os.getenv("LOG_LEVEL", "INFO").strip().upper()
         if log_level not in {"DEBUG", "INFO", "WARNING", "ERROR"}:
             raise ValueError("LOG_LEVEL must be DEBUG, INFO, WARNING, or ERROR")
@@ -50,11 +50,7 @@ class Config:
             findings_table=_required("FINDINGS_TABLE"),
             reports_bucket=_required("REPORTS_BUCKET"),
             bedrock_enabled=_boolean("BEDROCK_ENABLED", True),
-            bedrock_model_id=os.getenv(
-                "BEDROCK_MODEL_ID", "amazon.nova-lite-v1:0"
-            ).strip(),
-            max_findings_per_run=_bounded_int(
-                "MAX_FINDINGS_PER_RUN", 25, minimum=1, maximum=100
-            ),
+            bedrock_model_id=_required("BEDROCK_MODEL_ID", "amazon.nova-lite-v1:0"),
+            max_findings_per_run=_bounded_int("MAX_FINDINGS_PER_RUN", 25, minimum=1, maximum=100),
             log_level=log_level,
         )

@@ -1,0 +1,3 @@
+# Reports use SSE-S3. A customer managed KMS key adds a monthly fee and does not change who
+# can read them, because the same account's IAM policies would control both.
+AWS-0132

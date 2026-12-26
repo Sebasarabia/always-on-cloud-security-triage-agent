@@ -1,25 +1,25 @@
 # Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
+*.egg-info/
 .venv/
-venv/
 .coverage
 htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
 
 # Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfvars
+*.tfvars.json
 crash.log
 crash.*.log
-lambda.zip
-.terraform.tfstate.lock.info
-terraform.tfvars
-terraform.tfvars.json
-*.auto.tfvars
-*.auto.tfvars.json
+*.zip
 
 # IDE and operating system
 .idea/
