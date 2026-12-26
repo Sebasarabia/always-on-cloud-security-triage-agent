@@ -1,5 +1,9 @@
 # Deployment Evidence
 
+This page records the July 2026 challenge deployment, before v0.1.0. Names, runtime, and
+settings below describe that version. See [the last section](#v010-check-december-2026)
+for the current one.
+
 ## Verification summary
 
 | Field | Verified value |
@@ -120,3 +124,19 @@ s3://<reports-bucket>/reports/YYYY/MM/DD/<timestamp>-<fingerprint>.md
 This deployment verifies the weekend challenge workflow against mock findings.
 It does not ingest Security Hub or GuardDuty data and is not evidence of a
 production monitoring deployment.
+
+## v0.1.0 check, December 2026
+
+The v0.1.0 code was deployed over the July stack in `us-east-1`, tested with synthetic
+findings, and then removed.
+
+| Test | Result |
+|---|---|
+| Five sample findings and one containing injected instructions | All `TRIAGED`, with priorities matching their severity |
+| Records with an invalid account ID and an out-of-range date | `REJECTED` with a reason; the other findings were unaffected |
+| Report storage made unavailable on purpose | Run failed, the finding stayed `NEW`, and the alarm fired |
+| Storage restored and the schedule turned on | The next scheduled run triaged the waiting finding |
+
+Bedrock was not available to the test account at the time, so every result came from the
+local rules. The Bedrock path of v0.1.0 is covered by automated tests with simulated
+responses, not by this check.

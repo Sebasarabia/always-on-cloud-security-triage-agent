@@ -23,7 +23,7 @@
         <mxCell id="lambda" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="watcher-group">
           <mxGeometry x="291" y="82" width="78" height="78" as="geometry"/>
         </mxCell>
-        <mxCell id="lambda-label" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;Triage Agent&lt;br&gt;&lt;font color=&quot;#5F6B6D&quot;&gt;Python 3.12&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontColor=#232F3E;fontSize=13;spacingTop=4;" vertex="1" parent="watcher-group">
+        <mxCell id="lambda-label" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;Triage Agent&lt;br&gt;&lt;font color=&quot;#5F6B6D&quot;&gt;Python 3.13&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontColor=#232F3E;fontSize=13;spacingTop=4;" vertex="1" parent="watcher-group">
           <mxGeometry x="245" y="162" width="170" height="65" as="geometry"/>
         </mxCell>
         <mxCell id="findings-table" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="watcher-group">
@@ -39,16 +39,16 @@
           <mxGeometry x="675" y="162" width="180" height="65" as="geometry"/>
         </mxCell>
         <mxCell id="triage-updates" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="watcher-group">
-          <mxGeometry x="946" y="82" width="78" height="78" as="geometry"/>
-        </mxCell>
-        <mxCell id="triage-updates-label" value="&lt;b&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;Triage Updates&lt;br&gt;&lt;font color=&quot;#5F6B6D&quot;&gt;Priority and action&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontColor=#232F3E;fontSize=13;spacingTop=4;" vertex="1" parent="watcher-group">
-          <mxGeometry x="895" y="162" width="180" height="65" as="geometry"/>
-        </mxCell>
-        <mxCell id="reports" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="watcher-group">
           <mxGeometry x="1161" y="82" width="78" height="78" as="geometry"/>
         </mxCell>
+        <mxCell id="triage-updates-label" value="&lt;b&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;Triage Updates&lt;br&gt;&lt;font color=&quot;#5F6B6D&quot;&gt;Priority and action&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontColor=#232F3E;fontSize=13;spacingTop=4;" vertex="1" parent="watcher-group">
+          <mxGeometry x="1110" y="162" width="180" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="reports" value="" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="watcher-group">
+          <mxGeometry x="946" y="82" width="78" height="78" as="geometry"/>
+        </mxCell>
         <mxCell id="reports-label" value="&lt;b&gt;Amazon S3&lt;/b&gt;&lt;br&gt;Markdown Reports&lt;br&gt;&lt;font color=&quot;#5F6B6D&quot;&gt;Timestamped brief&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontColor=#232F3E;fontSize=13;spacingTop=4;" vertex="1" parent="watcher-group">
-          <mxGeometry x="1115" y="162" width="170" height="65" as="geometry"/>
+          <mxGeometry x="900" y="162" width="170" height="65" as="geometry"/>
         </mxCell>
         <mxCell id="logs" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.cloudwatch_logs;" vertex="1" parent="watcher-group">
           <mxGeometry x="1161" y="312" width="78" height="58" as="geometry"/>
@@ -68,19 +68,19 @@
         <mxCell id="e3" value="Validated input" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;" edge="1" parent="watcher-group" source="findings-table" target="bedrock">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e4" value="Triage result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;" edge="1" parent="watcher-group" source="bedrock" target="triage-updates">
+        <mxCell id="e4" value="Triage result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;" edge="1" parent="watcher-group" source="bedrock" target="reports">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e5" value="Persisted state" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;" edge="1" parent="watcher-group" source="triage-updates" target="reports">
+        <mxCell id="e5" value="Persisted state" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;" edge="1" parent="watcher-group" source="reports" target="triage-updates">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e6" value="Operational logs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="watcher-group" source="reports" target="logs">
+        <mxCell id="e6" value="Operational logs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#545B64;fontColor=#545B64;fontSize=12;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="watcher-group" source="triage-updates" target="logs">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="e7" value="Fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#879196;dashed=1;fontColor=#545B64;fontSize=12;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="watcher-group" source="bedrock" target="fallback">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e8" value="Local result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#879196;dashed=1;fontColor=#545B64;fontSize=12;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="watcher-group" source="fallback" target="triage-updates">
+        <mxCell id="e8" value="Local result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#879196;dashed=1;fontColor=#545B64;fontSize=12;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="watcher-group" source="fallback" target="reports">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
       </root>

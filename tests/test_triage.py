@@ -1,6 +1,6 @@
 import pytest
 
-from triage import deterministic_triage, validate_triage_result
+from triage_agent.triage import apply_severity_floor, deterministic_triage, validate_triage_result
 
 
 def finding(severity="HIGH", title="S3 bucket is public", description="Anonymous access"):
@@ -62,3 +62,40 @@ def test_validates_and_bounds_bedrock_result():
 def test_rejects_malformed_bedrock_result():
     with pytest.raises(ValueError):
         validate_triage_result({"priority": "urgent"})
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Blog catalog has no owner", "requires review"),
+        ("GuardDuty is disabled", "requires review"),
+        ("Volume is unencrypted", "data protection"),
+        ("Role uses AdministratorAccess", "identity control"),
+        ("CloudTrail log validation is off", "audit logging"),
+        ("Port 22 open to ::/0", "public exposure"),
+        ("S3 BlockPublicAccess is disabled", "public exposure"),
+        ("Access key is 400 days old", "credential"),
+    ],
+)
+def test_rules_match_whole_words(title, expected):
+    result = deterministic_triage(finding(title=title, description="Details"))
+
+    assert expected in result["likely_issue"].lower()
+
+
+@pytest.mark.parametrize(
+    ("severity", "model", "expected"),
+    [
+        ("CRITICAL", ("P4", False), ("P1", True)),
+        ("HIGH", ("P3", False), ("P2", True)),
+        ("LOW", ("P4", False), ("P4", False)),
+        ("LOW", ("P1", False), ("P1", True)),
+        ("MEDIUM", ("P3", True), ("P3", True)),
+    ],
+)
+def test_model_can_raise_but_not_lower_urgency(severity, model, expected):
+    triage = {"priority": model[0], "escalation_needed": model[1]}
+
+    result = apply_severity_floor(finding(severity=severity), triage)
+
+    assert (result["priority"], result["escalation_needed"]) == expected

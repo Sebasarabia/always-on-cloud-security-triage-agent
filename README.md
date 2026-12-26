@@ -27,7 +27,7 @@ to cloud resources.
 
 ```mermaid
 flowchart LR
-    E[EventBridge Scheduler<br/>30-minute rate] --> L[Lambda watcher<br/>Python 3.12]
+    E[EventBridge Scheduler<br/>30-minute rate] --> L[Lambda watcher<br/>Python 3.13]
     L -->|Query actionable status GSI| D[(DynamoDB)]
     L -->|Validated finding| B[Bedrock<br/>Nova Lite]
     L -. fallback .-> T[Local deterministic triage]
@@ -46,31 +46,34 @@ trust boundaries, and idempotency details.
 | Service | Role |
 |---|---|
 | Amazon EventBridge Scheduler | Invokes the watcher every 30 minutes |
-| AWS Lambda | Runs the Python 3.12 agent |
+| AWS Lambda | Runs the Python 3.13 agent |
 | Amazon DynamoDB | Stores findings, statuses, and triage output |
 | Amazon Bedrock / Amazon Nova | Produces structured security recommendations |
 | Amazon S3 | Stores one timestamped Markdown brief per run |
-| Amazon CloudWatch Logs | Captures structured operational events |
+| Amazon CloudWatch | Captures structured logs and raises an alarm when a run fails |
 
 ## Security design
 
 - The Lambda role can query only the table's actionable-status index, update only
   that table, write only under the report bucket's `reports/` prefix, invoke only
   the configured Bedrock model, and write only to its own log group.
-- The Scheduler role can invoke only this Lambda function.
-- The S3 bucket blocks all public access, enforces bucket-owner ownership, enables
-  versioning, and uses SSE-S3 encryption. DynamoDB encryption at rest and
-  point-in-time recovery are enabled.
-- Lambda has a 60-second timeout, 256 MB memory, ARM64 architecture, reserved
+- The Scheduler role can invoke only this Lambda function, and only for this account.
+- The S3 bucket blocks all public access, refuses requests without TLS, enforces
+  bucket-owner ownership, enables versioning, and uses SSE-S3 encryption. DynamoDB
+  encryption at rest and point-in-time recovery are enabled.
+- Lambda has a 300-second timeout, 256 MB memory, ARM64 architecture, reserved
   concurrency of one, and a configurable 1-100 item processing bound.
 - No credentials or secrets are stored in code or environment variables. The AWS
   SDK uses the Lambda execution role. Environment variables hold configuration
   names, model ID, limits, feature flags, and log level only.
 - Finding data is schema-validated, allow-listed, normalized, and length-bounded
   before prompting. The prompt labels it untrusted, and model output is validated.
+- The model can raise a finding's urgency but never lower it below its severity, so
+  instructions hidden in a finding cannot quiet it.
+- Finding and model text is escaped in reports, so it cannot add links or images.
 - Logs omit finding descriptions, prompts, model output, credentials, and
   environment contents. Bedrock failures log only the exception class.
-- Python and Terraform provider dependencies are version-constrained or pinned.
+- Python and Terraform provider dependencies are locked with hashes.
 
 The two IAM resource wildcards are narrow and necessary: `reports/*` represents
 new object keys under one bucket prefix, and the log-group suffix represents log
@@ -94,16 +97,26 @@ no account-wide resource grants.
   DynamoDB finding and every model response is validated.
 - **Secure secrets handling:** there are no application secrets; short-lived AWS
   role credentials are supplied by the Lambda runtime.
-- **Dependency hygiene:** dependencies are pinned in `requirements*.txt`, provider
-  versions are constrained, and the runtime package relies on AWS Lambda's boto3.
+- **Dependency hygiene:** `uv.lock` and `.terraform.lock.hcl` pin versions and hashes,
+  and the runtime package relies on AWS Lambda's boto3.
 - **Safe logging:** structured logs include useful operational metadata without
   leaking finding descriptions or sensitive model data.
+
+## Try it without AWS
+
+This prints a report for the sample findings using the local rules. It needs only
+[uv](https://docs.astral.sh/uv/):
+
+```bash
+make setup
+make demo
+```
 
 ## Prerequisites
 
 - An AWS account and credentials available through the normal AWS SDK chain
-- Terraform 1.7 or newer
-- Python 3.12 and `pip`
+- Terraform 1.10 or newer
+- Python 3.13 and [uv](https://docs.astral.sh/uv/)
 - Access to `amazon.nova-lite-v1:0` in the deployment region when Bedrock is
   enabled; set `bedrock_enabled = false` to run entirely with local rules
 
@@ -112,9 +125,7 @@ no account-wide resource grants.
 1. Install local test and seed dependencies:
 
    ```bash
-   python3.12 -m venv .venv
-   source .venv/bin/activate
-   make install
+   make setup
    ```
 
 2. Initialize, review, and apply Terraform:
@@ -140,6 +151,24 @@ no account-wide resource grants.
 The Lambda zip is created by Terraform's Archive provider directly from `src/`.
 No credentials or generated state should be committed.
 
+Settings you may want to change, all described in
+[infra/variables.tf](infra/variables.tf):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `schedule_enabled` | `true` | Set to `false` to pause the watcher |
+| `schedule_expression` | `rate(30 minutes)` | How often it runs |
+| `alarm_action_arns` | `[]` | Who hears about failed runs; empty means nobody |
+| `report_retention_days` | `365` | When S3 deletes old reports |
+| `reserved_concurrency` | `1` | Use `-1` if a new account's Lambda quota is too low |
+
+### Cost
+
+With the defaults, expect cents per month: every service is pay-per-use, and Bedrock is
+called only for new findings. Check the
+[AWS Pricing Calculator](https://calculator.aws/) for your region and volume, and see
+[Cleanup](#cleanup) to remove everything.
+
 ## Seed sample findings
 
 `sample_findings.json` contains five mock S3, IAM, EBS, EC2 networking, and
@@ -154,7 +183,7 @@ make seed TABLE_NAME="$TABLE_NAME" AWS_REGION=us-east-1
 You can also run the script directly:
 
 ```bash
-PYTHONPATH=src python scripts/seed_findings.py \
+.venv/bin/python scripts/seed_findings.py \
   --table cloud-security-triage-agent-findings \
   --region us-east-1
 ```
@@ -183,6 +212,20 @@ and a `triage` map containing `priority`, `likely_issue`, `recommended_action`,
 `escalation_needed`, `analyst_summary`, and `source`. Bedrock errors or malformed
 responses transparently produce `source: deterministic`.
 
+The report header shows how many findings the local rules handled. If that is all of them
+while Bedrock is enabled, look for `bedrock_fallback` in the logs, then test access
+yourself:
+
+```bash
+aws bedrock get-foundation-model-availability --model-id amazon.nova-lite-v1:0
+```
+
+An `authorizationStatus` of `NOT_AUTHORIZED` means AWS has not enabled Bedrock models for
+the account, which this project cannot change; contact AWS Support.
+
+Records that fail validation get `status: REJECTED` and a `rejection_reason`. Correct the
+record and set its status back to `NEW` to try again.
+
 ## Test locally
 
 The unit tests do not require AWS credentials or network access:
@@ -191,9 +234,9 @@ The unit tests do not require AWS credentials or network access:
 make test
 ```
 
-They cover severity-to-priority behavior, escalation, deterministic rules,
-model-output validation, field allow-listing, normalization, timezones, length
-bounds, control characters, and invalid input rejection.
+They run the whole handler against simulated AWS services, including failed reports,
+time limits, concurrent changes, prompt injection, and Bedrock errors. `make check` also
+runs the linters, type checker, Terraform tests, and security scanners.
 
 ## Example input
 
@@ -222,11 +265,11 @@ reports/YYYY/MM/DD/<timestamp>-<fingerprint>.md
 
 The brief starts with counts and a priority table, followed by one concise
 recommendation section per finding. See [sample_report.md](sample_report.md) for
-a complete representative report.
+the complete report for the sample findings.
 
 ## Live AWS verification
 
-The project was deployed with Terraform in `us-east-1`. EventBridge Scheduler
+In July 2026 the challenge version was deployed with Terraform in `us-east-1`. EventBridge Scheduler
 invoked the Lambda agent, mock findings were triaged into DynamoDB, Markdown
 reports were written to private encrypted S3 storage, and CloudWatch Logs
 confirmed successful manual and scheduled runs.
@@ -237,15 +280,29 @@ repository. This verification used only the included mock findings; it does not
 represent real Security Hub, GuardDuty, or production monitoring. See
 [docs/deployment-evidence.md](docs/deployment-evidence.md) for public-safe evidence.
 
+Version 0.1.0 was deployed and tested again in December 2026, then removed. That test used
+the local rules only, because Bedrock was not available to the test account at the time.
+
 ## Cleanup
 
 The report bucket is versioned and protected from accidental deletion while
-non-empty. For a disposable challenge deployment, explicitly enable removal of
-all report versions during destroy:
+non-empty. For a disposable challenge deployment, first allow removal of all report
+versions, then destroy. The setting has no effect until it is applied:
 
 ```bash
-terraform -chdir=infra destroy -var='reports_force_destroy=true'
+terraform -chdir=infra apply -var='reports_force_destroy=true'
+terraform -chdir=infra destroy
 ```
 
 Leave `reports_force_destroy` at its default `false` when reports must be retained
 or archived before infrastructure deletion.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get started and [CHANGELOG.md](CHANGELOG.md)
+for what changed. Please report vulnerabilities privately, as described in
+[SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

@@ -4,12 +4,25 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime
 from typing import Any
 
+_MARKDOWN_SPECIAL = re.compile(r"([\\`*_\[\]|~])")
+_AUTOLINK = re.compile(r"(?<=[A-Za-z])(?=://)|(?<=www)(?=\.)", re.IGNORECASE)
 
-def _cell(value: Any) -> str:
-    return str(value).replace("|", "\\|").replace("\n", " ").strip()
+
+def _inline(value: Any) -> str:
+    """Render untrusted text literally: no Markdown, HTML, links, or remote images."""
+    # GitHub links addresses and mentions even when the "@" is escaped.
+    text = " ".join(str(value).split()).replace("@", "(at)")
+    text = _MARKDOWN_SPECIAL.sub(r"\\\1", text)
+    text = _AUTOLINK.sub(r"\\", text)
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _yes_no(value: bool) -> str:
+    return "Yes" if value else "No"
 
 
 def finding_set_fingerprint(findings: list[dict[str, Any]]) -> str:
@@ -30,15 +43,15 @@ def render_report(
     results: list[dict[str, Any]],
     rejected_count: int = 0,
 ) -> str:
-    escalation_count = sum(
-        1 for item in results if item["triage"]["escalation_needed"]
-    )
+    escalation_count = sum(1 for item in results if item["triage"]["escalation_needed"])
+    local_count = sum(1 for item in results if item["triage"]["source"] == "deterministic")
     lines = [
         "# Cloud Security Triage Brief",
         "",
         f"- **Run time (UTC):** {run_at.isoformat().replace('+00:00', 'Z')}",
         f"- **Findings triaged:** {len(results)}",
         f"- **Escalations recommended:** {escalation_count}",
+        f"- **Triaged by local rules:** {local_count}",
         f"- **Rejected records:** {rejected_count}",
         "",
     ]
@@ -46,6 +59,7 @@ def render_report(
         lines.extend(["No actionable findings were available for this run.", ""])
         return "\n".join(lines)
 
+    ordered = sorted(results, key=lambda x: (x["triage"]["priority"], x["finding"]["finding_id"]))
     lines.extend(
         [
             "## Priority Summary",
@@ -54,28 +68,28 @@ def render_report(
             "|---|---|---|---|",
         ]
     )
-    for item in sorted(results, key=lambda x: (x["triage"]["priority"], x["finding"]["finding_id"])):
+    for item in ordered:
         finding, triage = item["finding"], item["triage"]
         lines.append(
-            f"| {_cell(triage['priority'])} | {_cell(finding['title'])} | "
-            f"{_cell(finding['severity'])} | {'Yes' if triage['escalation_needed'] else 'No'} |"
+            f"| {triage['priority']} | {_inline(finding['title'])} | "
+            f"{finding['severity']} | {_yes_no(triage['escalation_needed'])} |"
         )
 
     lines.extend(["", "## Recommendations", ""])
-    for item in sorted(results, key=lambda x: (x["triage"]["priority"], x["finding"]["finding_id"])):
+    for item in ordered:
         finding, triage = item["finding"], item["triage"]
         lines.extend(
             [
-                f"### {triage['priority']} - {finding['title']}",
+                f"### {triage['priority']} - {_inline(finding['title'])}",
                 "",
+                # Validation keeps backticks out of identifiers, so code spans are safe.
                 f"- **Finding ID:** `{finding['finding_id']}`",
                 f"- **Resource:** `{finding['resource_type']}` / `{finding['resource_id']}`",
-                f"- **Likely issue:** {_cell(triage['likely_issue'])}",
-                f"- **Recommended action:** {_cell(triage['recommended_action'])}",
-                f"- **Escalation needed:** {'Yes' if triage['escalation_needed'] else 'No'}",
+                f"- **Likely issue:** {_inline(triage['likely_issue'])}",
+                f"- **Recommended action:** {_inline(triage['recommended_action'])}",
+                f"- **Escalation needed:** {_yes_no(triage['escalation_needed'])}",
                 f"- **Triage source:** `{triage['source']}`",
-                "",
-                triage["analyst_summary"],
+                f"- **Summary:** {_inline(triage['analyst_summary'])}",
                 "",
             ]
         )
