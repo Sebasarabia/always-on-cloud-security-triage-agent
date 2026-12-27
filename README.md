@@ -8,6 +8,11 @@ This v1 deliberately uses sample findings rather than Security Hub or GuardDuty.
 It has no frontend, authentication layer, third-party service, or multi-account
 control plane, which keeps the project realistic for a weekend build.
 
+Read the [AWS Builder Center article](https://builder.aws.com/content/3GeuKd8VgbcZ41DvMGYaXBYsnF7/weekend-agent-challenge-always-on-cloud-security-triage-agent)
+for the story behind it. The article describes the
+[July 2026 challenge version](https://github.com/Sebasarabia/always-on-cloud-security-triage-agent/tree/8aa5719);
+the [changelog](CHANGELOG.md) lists what has changed since.
+
 ## Why this is an always-on agent
 
 The user does not need to open an application or submit a prompt. EventBridge
