@@ -9,6 +9,7 @@ Notable changes to this project. The format follows
 ### Added
 
 - The README links to the article about the July 2026 challenge version.
+- The README shows the OpenSSF Best Practices badge.
 
 ## [0.1.0] - 2026-12-26
 

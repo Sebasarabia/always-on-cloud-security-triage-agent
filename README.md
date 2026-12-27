@@ -1,5 +1,7 @@
 # Weekend Agent Challenge: Always-On Cloud Security Triage Agent
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18887/badge)](https://www.bestpractices.dev/projects/18887)
+
 A small, deployable AWS watcher that reviews mock cloud security findings every
 30 minutes, prioritizes them with Amazon Bedrock and Amazon Nova, records the
 triage state, and leaves a concise Markdown brief in Amazon S3.
