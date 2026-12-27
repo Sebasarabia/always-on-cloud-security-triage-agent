@@ -6,6 +6,10 @@ Notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The README links to the article about the July 2026 challenge version.
+
 ## [0.1.0] - 2026-12-26
 
 First tagged release. The changes below are relative to the July 2026 challenge version.
