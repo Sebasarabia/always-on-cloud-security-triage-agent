@@ -11,6 +11,10 @@ Notable changes to this project. The format follows
 - The README links to the article about the July 2026 challenge version.
 - The README shows the OpenSSF Best Practices badge.
 
+### Changed
+
+- CI uses newer versions of `uv`, Terraform, Trivy, and markdownlint.
+
 ## [0.1.0] - 2026-12-26
 
 First tagged release. The changes below are relative to the July 2026 challenge version.
