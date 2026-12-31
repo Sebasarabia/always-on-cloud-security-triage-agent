@@ -55,7 +55,7 @@ security: audit
 	trivy config --exit-code 1 --severity HIGH,CRITICAL infra
 
 markdown:
-	npx --yes markdownlint-cli2@0.18.1 '**/*.md' '!**/.venv/**' '!**/.terraform/**'
+	npx --yes markdownlint-cli2@0.25.0 '**/*.md' '!**/.venv/**' '!**/.terraform/**'
 
 check: lint typecheck test demo terraform-fmt terraform-validate terraform-test security markdown
 
