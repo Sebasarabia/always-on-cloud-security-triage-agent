@@ -11,7 +11,7 @@ requires-python = ">=3.13,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 # AWS Lambda provides boto3 at runtime, so the deployed package contains only src/.
-dependencies = ["boto3==1.45.5"]
+dependencies = ["boto3==1.45.8"]
 
 [dependency-groups]
 dev = [
